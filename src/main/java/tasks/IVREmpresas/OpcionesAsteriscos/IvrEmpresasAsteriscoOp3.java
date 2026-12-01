@@ -3,7 +3,7 @@ package tasks.IVREmpresas.OpcionesAsteriscos;
 
 import interactions.comunes.MarcarOpcion;
 import interactions.comunes.Colgar;
-import MarcarLinea.DialPadHelper;
+import tasks.IVREmpresas.IrAlMenuPrincipalEmpresas;
 import interactions.comunes.ColgarSiSigueActiva;
 import interactions.comunes.WaitFor;
 import net.serenitybdd.screenplay.Actor;
@@ -28,22 +28,8 @@ public class IvrEmpresasAsteriscoOp3 implements Task {
     public <T extends Actor> void performAs(T actor) {
 
         actor.attemptsTo(
-                WaitFor.aTime(WaitTimes.INICIO_LLAMADA),
-                Click.on(TECLADO_TELEFONO_EN_GRABACION),
-                MarcarOpcion.conBoton(BOTON_2_EN_GRABACION)
-        );
-        actor.attemptsTo(
-                WaitFor.aTime(11000),
-                MarcarOpcion.conBoton(BOTON_2_EN_GRABACION),
-                WaitFor.aTime(8000)
-        );
-        DialPadHelper.marcarNumeroMaximo(actor, numero);
-        EvidenciaUtils.registrarCapturaSinAlterarTiempos("Se digita el documento " + numero);
-        actor.attemptsTo(
-                MarcarOpcion.conBoton(BOTON_NUMERAL_EN_GRABACION),
-                WaitFor.aTime(15000),
-                MarcarOpcion.conBoton(BOTON_1_EN_GRABACION),
-                WaitFor.aTime(37000),
+                IrAlMenuPrincipalEmpresas.con(numero),
+                WaitFor.aTime(2000),
                 MarcarOpcion.conBoton(BOTON_ASTERISCO_EN_GRABACION),
                 WaitFor.aTime(25000),
                 MarcarOpcion.conBoton(BOTON_3_EN_GRABACION),

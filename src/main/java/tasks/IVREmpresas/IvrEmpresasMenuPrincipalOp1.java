@@ -2,7 +2,7 @@ package tasks.IVREmpresas;
 
 
 import interactions.comunes.MarcarOpcion;
-import interactions.comunes.Colgar;
+import interactions.comunes.ColgarSiSigueActiva;
 import interactions.comunes.WaitFor;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Performable;
@@ -23,7 +23,7 @@ public class IvrEmpresasMenuPrincipalOp1 implements Task {
                 Click.on(TECLADO_TELEFONO_EN_GRABACION),
                 MarcarOpcion.conBoton(BOTON_1_EN_GRABACION),
                 WaitFor.aTime(10000),
-                Colgar.laLlamada()
+                ColgarSiSigueActiva.laLlamada()
         );
         System.out.println("Llamada realizada y finalizada correctamente.");
     }

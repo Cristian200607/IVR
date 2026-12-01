@@ -101,8 +101,27 @@ TEXT_CORRECTIONS = {
     "producto financiado": "productos financiados",
 
     "servicio movil": "servicio movil",
-    "servicios movil": "servicios moviles"
+    "servicios movil": "servicios moviles",
+
+    # Errores que se repiten en las llamadas de IVR Empresas (análisis del 01/12/2026)
+    "aclaro": "a claro",
+    "declaro empresas": "de claro empresas",
+    "otra documento": "otro documento",
+    "decisiones quejas": "peticiones quejas",
+    "consumo marca numeral": "consumos marca numeral",
+    "cual va para finalizar": "cuelga para finalizar",
+    "colga para finalizar": "cuelga para finalizar",
+    "por tal de pagos": "portal de pagos",
+    "representamos los siguientes medios": "presentamos los siguientes medios"
 }
+
+# Correcciones con variantes: Whisper oye "para mi/ni/nit sin/si digito/digitado de verificacion"
+REGEX_CORRECTIONS = [
+    (
+        r"\bpara (?:mi|ni|nit) sin? digit(?:o|ado) de verificacion\b",
+        "para nit sin digito de verificacion"
+    )
+]
 
 
 # ============================================================
@@ -265,6 +284,15 @@ def correct_transcription(text):
             flags=re.IGNORECASE
         )
 
+    for pattern, correct in REGEX_CORRECTIONS:
+
+        text = re.sub(
+            pattern,
+            correct,
+            text,
+            flags=re.IGNORECASE
+        )
+
     # Limpieza adicional
 
     text = re.sub(
@@ -422,6 +450,8 @@ def cut_from_anchor(text, anchor):
 
 SALUDO = r"bienvenido a nuestra linea de atencion y ventas? de claro empresas"
 INICIO_MENU = r"para adquirir|ingresa whatsapp"
+# Inicio del aviso, por si Whisper no reconoce bien el saludo (p. ej. "para la linea ... declaro empresas")
+INICIO_AVISO = r"apreciado cliente"
 
 
 def remove_announcements(text):
@@ -429,12 +459,23 @@ def remove_announcements(text):
     if not text:
         return ""
 
-    return re.sub(
+    # Con el saludo bien reconocido: se conserva y se quita lo que haya hasta el primer menú
+    text = re.sub(
         rf"({SALUDO})\s+.*?(?=\b(?:{INICIO_MENU})\b)",
         r"\1 ",
         text,
         count=1
-    ).strip()
+    )
+
+    # Sin saludo reconocible: se quita el aviso desde su frase inicial hasta el primer menú
+    text = re.sub(
+        rf"\b(?:{INICIO_AVISO})\b.*?(?=\b(?:{INICIO_MENU})\b)",
+        "",
+        text,
+        count=1
+    )
+
+    return re.sub(r"\s+", " ", text).strip()
 
 
 # ============================================================
