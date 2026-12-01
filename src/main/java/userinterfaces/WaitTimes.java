@@ -9,7 +9,7 @@ public class WaitTimes {
      * Aviso temporal que el IVR reproduce después del saludo (hoy: el de orden público, 34 s en total
      * hasta la opción 1 o 2). Cuando el IVR lo quite, dejarlo en 0.
      */
-    public static final int AVISO = 23000;
+    public static final int AVISO = 22000;
 
     public static final int INICIO_LLAMADA = SALUDO + AVISO;
     public static final int CORTO = 5000;
