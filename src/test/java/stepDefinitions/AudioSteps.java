@@ -47,6 +47,9 @@ public class AudioSteps {
         String rutaLocal = System.getProperty("user.dir") + File.separator + "Llamadas";
         String carpetaAudios = rutaLocal + File.separator + "Call";
 
+        // Duración y volumen de la grabación, para el veredicto de la llamada
+        monitoreo.MonitorLlamada.revisarAudio(carpetaAudios);
+
         System.out.println("Iniciando transcripción con Whisper Python...");
         System.out.println("Carpeta: " + carpetaAudios);
 

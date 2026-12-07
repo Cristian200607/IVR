@@ -93,7 +93,7 @@ public class WordAppium {
       reemplazarMarcador(documento, "{{DURACION}}", duracionFormato);
 
       agregarEvidencias(documento, pasosEjecutados, capturas);
-      agregarTranscripcion(documento, transcripcion, textoEsperado);
+      agregarTranscripcion(documento, transcripcion);
       if (fallo) {
         agregarDetalleError(documento, pasoFallido);
       }
@@ -198,17 +198,12 @@ public class WordAppium {
     }
   }
 
-  private static void agregarTranscripcion(
-      XWPFDocument documento, String transcripcion, String esperado) {
+  /** Solo lo que se oyó en la llamada: el texto ya no decide la prueba, es evidencia. */
+  private static void agregarTranscripcion(XWPFDocument documento, String transcripcion) {
     agregarTituloSeccion(documento, "TRANSCRIPCIÓN DEL AUDIO", true, null);
     agregarParrafo(documento, "Texto transcrito de la llamada:", true, 12);
     agregarParrafo(
         documento, vacioSiNulo(transcripcion, "(No se obtuvo transcripción del audio)"), false, 11);
-    agregarParrafo(documento, "Texto esperado:", true, 12);
-    agregarParrafo(
-        documento, vacioSiNulo(esperado, "(No se llegó a validar la transcripción)"), false, 11);
-    agregarParrafo(documento, "Porcentaje de coincidencia:", true, 12);
-    agregarParrafo(documento, vacioSiNulo(EstadoPrueba.coincidencia, "(No calculado)"), false, 11);
   }
 
   private static void agregarDetalleError(XWPFDocument documento, String pasoFallido) {

@@ -5,6 +5,7 @@ import static userinterfaces.IVRPage.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import monitoreo.MonitorLlamada;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Interaction;
 import net.serenitybdd.screenplay.actions.Click;
@@ -48,8 +49,11 @@ public class MarcarOpcion implements Interaction {
   @Override
   @Step("Marcar la opción #boton")
   public <T extends Actor> void performAs(T actor) {
-    actor.attemptsTo(Click.on(boton));
     String tecla = TECLAS.getOrDefault(boton, boton.getName());
+    if (!MonitorLlamada.puedeMarcar(tecla)) {
+      return; // La llamada ya terminó: el veredicto dirá dónde se cortó
+    }
+    actor.attemptsTo(Click.on(boton));
     EvidenciaUtils.registrarCapturaSinAlterarTiempos("Se marca la opción " + tecla);
   }
 }

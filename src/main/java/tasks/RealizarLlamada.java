@@ -2,6 +2,8 @@ package tasks;
 
 import interactions.Click.FastClick;
 import interactions.comunes.WaitFor;
+import monitoreo.MonitorLlamada;
+import utils.Constantes;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Performable;
 import net.serenitybdd.screenplay.Task;
@@ -30,7 +32,11 @@ public class RealizarLlamada implements Task {
             FastClick.fastOn(BOTON_ASTERISCO),
             FastClick.fastOn(TECLADO_6),
             FastClick.fastOn(TECLADO_1),
-            FastClick.fastOn(TECLADO_1),
+            FastClick.fastOn(TECLADO_1)
+    );
+    // Desde aquí se vigila la llamada en el celular (servicio, si conecta, cuándo y cómo termina)
+    MonitorLlamada.iniciar(Constantes.UDID);
+    actor.attemptsTo(
             FastClick.fastOn(BTN_LLAMAR),
             FastClick.fastOn(BTN_TRES_PUNTOS),
             FastClick.fastOn(BTN_CONFIRMAR_GRABAR_LLAMADA),

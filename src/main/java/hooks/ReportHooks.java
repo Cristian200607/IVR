@@ -5,7 +5,10 @@ import cucumber.api.java.After;
 import cucumber.api.java.Before;
 import java.util.ArrayList;
 import java.util.List;
+import monitoreo.MonitorLlamada;
+import monitoreo.Veredicto;
 import net.thucydides.core.steps.StepEventBus;
+import org.json.JSONArray;
 import utils.ContextoST;
 import utils.EstadoPrueba;
 import utils.EvidenciaUtils;
@@ -60,8 +63,21 @@ public class ReportHooks {
     }
   }
 
+  /**
+   * Cierra el monitoreo de la llamada antes de que CierreAppHook (20000) cuelgue y cierre la app,
+   * para que ese cuelgue no se confunda con el fin de la llamada.
+   */
+  @After(order = 30000)
+  public void cerrarMonitoreoDeLlamada() {
+    Veredicto veredicto = MonitorLlamada.finalizar();
+    ContextoST.registrar("estadoLlamada", veredicto.categoria.titulo);
+    ContextoST.registrar("detalleLlamada", veredicto.detalle);
+    ContextoST.registrar("lineaDeTiempoLlamada", new JSONArray(MonitorLlamada.lineaDeTiempo()));
+  }
+
   @After
   public void generarReporteFinal(Scenario scenario) {
+    MonitorLlamada.detenerHilo();
     ContextoST.registrarEscenario(scenario, EstadoPrueba.transcripcion);
     EstadoPrueba.fin = System.currentTimeMillis();
 

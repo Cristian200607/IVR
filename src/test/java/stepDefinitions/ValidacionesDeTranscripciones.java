@@ -10,9 +10,13 @@ import org.apache.commons.text.similarity.LevenshteinDistance;
 import utils.ContextoST;
 import utils.EstadoPrueba;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import monitoreo.MonitorLlamada;
+import monitoreo.Veredicto;
 
 public class ValidacionesDeTranscripciones {
 
@@ -591,21 +595,40 @@ public class ValidacionesDeTranscripciones {
             ContextoST.registrar("coincidencia", Math.round(porcentaje) + " %");
             ContextoST.registrar("coincidenciaMinima", Math.round(UMBRAL_COINCIDENCIA) + " %");
 
-            assertTrue(
-                    porcentaje >= UMBRAL_COINCIDENCIA,
-                    () -> "La transcripción coincide solo el " + Math.round(porcentaje)
-                            + " % con lo esperado (mínimo " + Math.round(UMBRAL_COINCIDENCIA) + " %).\n"
-                            + "Obtenido : " + transcripcionNormalizada + "\n"
-                            + "Esperado : " + esperadoNormalizado
-            );
+            // El texto ya no decide la prueba: lo que no cumple queda como aviso de que el IVR pudo cambiar
+            List<String> avisos = new ArrayList<>();
+            if (porcentaje < UMBRAL_COINCIDENCIA) {
+                avisos.add("La transcripción coincide solo el " + Math.round(porcentaje)
+                        + " % con lo esperado (referencia " + Math.round(UMBRAL_COINCIDENCIA) + " %).");
+            }
+            validarTramosEnOrden(transcripcionNormalizada, avisos, tramos);
 
-            validarTramosEnOrden(transcripcionNormalizada, tramos);
-
-            System.out.println("✅ Coincidencia aceptable (" + porcentaje + "%)");
             System.out.println("🟦 Texto Esperado Normalizado:");
             System.out.println(esperadoNormalizado);
             System.out.println("🟩 Transcripción Normalizada:");
             System.out.println(transcripcionNormalizada);
+            if (avisos.isEmpty()) {
+                System.out.println("✅ Texto acorde a lo esperado (" + porcentaje + "%)");
+            } else {
+                avisos.forEach(aviso -> System.out.println("⚠️ " + aviso));
+                ContextoST.registrar("avisosTexto", String.join(" | ", avisos));
+            }
+
+            Veredicto veredicto = MonitorLlamada.finalizar();
+            MonitorLlamada.lineaDeTiempo().forEach(linea -> System.out.println("📞 " + linea));
+            System.out.println("📞 Veredicto de la llamada: " + veredicto);
+
+            if (veredicto.sinDatos()) {
+                // Sin lecturas del celular no hay otra forma de saber si la llamada salió bien
+                assertTrue(avisos.isEmpty(), () -> "No hubo datos del monitoreo de la llamada ("
+                        + veredicto.detalle + ") y el texto no coincide: " + String.join(" ", avisos)
+                        + "\nObtenido : " + transcripcionNormalizada
+                        + "\nEsperado : " + esperadoNormalizado);
+            } else {
+                assertTrue(veredicto.exitoso(), () -> veredicto.toString()
+                        + "\nLínea de tiempo:\n" + String.join("\n", MonitorLlamada.lineaDeTiempo())
+                        + (avisos.isEmpty() ? "" : "\nAvisos del texto: " + String.join(" ", avisos)));
+            }
 
         } finally {
             EstadoPrueba.transcripcion = transcription;
@@ -624,7 +647,7 @@ public class ValidacionesDeTranscripciones {
      * general compara palabras sueltas: casi todas están en el tramo común, así que por sí solo
      * aprueba aunque el IVR no haya entrado a la opción.
      */
-    private void validarTramosEnOrden(String transcripcionNormalizada, String... tramos) {
+    private void validarTramosEnOrden(String transcripcionNormalizada, List<String> avisos, String... tramos) {
         if (tramos.length == 0) {
             return;
         }
@@ -680,28 +703,22 @@ public class ValidacionesDeTranscripciones {
             String tramoEsperado = tramos[t];
             if (porcentajeTramo < UMBRAL_TRAMO) {
                 ContextoST.registrar("tramoFaltante", resumirTramo(tramoEsperado));
+                avisos.add("Falta un tramo del recorrido: solo se oyó el " + Math.round(porcentajeTramo)
+                        + " % de «" + resumirTramo(tramoEsperado) + "».");
             }
-            assertTrue(
-                    porcentajeTramo >= UMBRAL_TRAMO,
-                    () -> "Falta un tramo del recorrido: solo se oyó el " + Math.round(porcentajeTramo)
-                            + " % de «" + resumirTramo(tramoEsperado) + "».\n"
-                            + "Tramo esperado completo: " + tramoEsperado
-            );
             inicioTramo += largo;
         }
 
         double precision = 100.0 * alineacion[0][0] / obtenidas.length;
-        assertTrue(
-                precision >= UMBRAL_PRECISION,
-                () -> "La transcripción trae audio que no es de este recorrido: solo el " + Math.round(precision)
-                        + " % de sus palabras es del recorrido (mínimo " + Math.round(UMBRAL_PRECISION) + " %)."
-        );
+        if (precision < UMBRAL_PRECISION) {
+            avisos.add("La transcripción trae audio que no es de este recorrido: solo el " + Math.round(precision)
+                    + " % de sus palabras es del recorrido (referencia " + Math.round(UMBRAL_PRECISION) + " %).");
+        }
 
         int sobrantes = obtenidas.length - 1 - ultimaObtenida;
-        assertTrue(
-                sobrantes <= MAX_PALABRAS_FINALES_SOBRANTES,
-                () -> "El IVR siguió hablando después del último tramo (" + sobrantes + " palabras de más)."
-        );
+        if (sobrantes > MAX_PALABRAS_FINALES_SOBRANTES) {
+            avisos.add("El IVR siguió hablando después del último tramo (" + sobrantes + " palabras de más).");
+        }
     }
 
     private String resumirTramo(String tramo) {

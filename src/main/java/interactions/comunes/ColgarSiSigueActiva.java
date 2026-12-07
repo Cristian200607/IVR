@@ -4,6 +4,7 @@ import static net.serenitybdd.screenplay.Tasks.instrumented;
 import static userinterfaces.IVRPage.BTN_COLGAR;
 
 import java.util.concurrent.TimeUnit;
+import monitoreo.MonitorLlamada;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Interaction;
 import net.serenitybdd.screenplay.actions.Click;
@@ -34,6 +35,7 @@ public class ColgarSiSigueActiva implements Interaction {
       MyDriver.getDriver().manage().timeouts().implicitlyWait(ESPERA_IMPLICITA_SEGUNDOS, TimeUnit.SECONDS);
     }
     if (sigueActiva) {
+      MonitorLlamada.antesDeColgar();
       EvidenciaUtils.registrarCaptura(Colgar.PASO_DURACION);
       actor.attemptsTo(Click.on(BTN_COLGAR));
     } else {

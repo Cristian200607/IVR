@@ -3,6 +3,7 @@ package interactions.comunes;
 import static net.serenitybdd.screenplay.Tasks.instrumented;
 import static userinterfaces.IVRPage.BTN_COLGAR;
 
+import monitoreo.MonitorLlamada;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Interaction;
 import net.serenitybdd.screenplay.actions.Click;
@@ -21,6 +22,10 @@ public class Colgar implements Interaction {
   @Override
   @Step("Colgar la llamada")
   public <T extends Actor> void performAs(T actor) {
+    if (!MonitorLlamada.antesDeColgar()) {
+      EvidenciaUtils.registrarCaptura("La llamada ya había finalizado (colgó el IVR)");
+      return;
+    }
     EvidenciaUtils.registrarCaptura(PASO_DURACION);
     actor.attemptsTo(Click.on(BTN_COLGAR));
   }

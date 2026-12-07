@@ -63,7 +63,11 @@ public class EvidenciaStepListener implements StepListener {
   @Override public void testStarted(String description, String id) {}
   @Override public void testFinished(TestOutcome result) {}
   @Override public void testRetried() {}
-  @Override public void stepStarted(ExecutedStepDescription description) {}
+  @Override public void stepStarted(ExecutedStepDescription description) {
+    if (description != null) {
+      monitoreo.MonitorLlamada.pasoActual(description.getName());
+    }
+  }
   @Override public void skippedStepStarted(ExecutedStepDescription description) {}
   @Override public void stepFinished() {}
   @Override public void stepIgnored() {}
